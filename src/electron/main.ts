@@ -20,7 +20,7 @@ import { DownloadItem } from '@/types/DownloadItem'
 import sanitizeVideoTitle from '../helpers/sanitizeVideoTitle.js'
 import { WatchEventType } from 'fs'
 import { WatchFilePayload } from '@/types/WatchFilePayload'
-import crypto from 'crypto'
+import crypto from 'node:crypto'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -306,7 +306,6 @@ ipcMain.handle('checkFile', (_event: IpcMainInvokeEvent, title: string) => {
   return fs.existsSync(getDownloadedFilePath(title))
 })
 
-//TODO: add the unique id so it can be passed back to the render when the file is deleted
 const getFileWatchAbortControllersKey = (payload: WatchFilePayload) =>
   `${payload.id}-${payload.title}`
 const fileWatchAbortControllers = new Map<string, AbortController>()
