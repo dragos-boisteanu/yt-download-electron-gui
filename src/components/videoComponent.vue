@@ -6,6 +6,7 @@ import { DownloadItem } from '@/types/DownloadItem'
 import IconButton from '@/components/buttons/iconButton.vue'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import BookmarkButton from '@/components/buttons/bookmarkButton.vue'
+import CopyToClipboard from '@/components/buttons/copyToClipboard.vue'
 
 const historyStore = useHistoryStore()
 
@@ -217,8 +218,10 @@ const openInBrowser = () => {
 
       <div class="flex items-center gap-x-2">
         <icon-button v-if="props.item.isHistory" @click="removeHistoryItem">
-          <TrashIcon class="size-4"></TrashIcon>
+          <TrashIcon class="size-5"></TrashIcon>
         </icon-button>
+
+        <copy-to-clipboard :url="item.url" />
 
         <button
           v-if="fileExists && props.item.isHistory"
@@ -227,7 +230,9 @@ const openInBrowser = () => {
         >
           <FolderOpenIcon class="size-5" />
         </button>
+
         <bookmark-button v-if="!props.item.isHistory" :item="props.item" />
+
         <download-video-button
           v-if="!props.item.isHistory || (props.item.isHistory && !fileExists)"
           :item="props.item"
