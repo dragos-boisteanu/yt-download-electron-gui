@@ -34,7 +34,7 @@ export const useSearchStore = defineStore('searchStore', () => {
 
       const info: VideoInfo = await bridge.getVideoInfo(url)
 
-      console.log('info', JSON.stringify(info, null, 2))
+      // console.log('info', JSON.stringify(info, null, 2))
       if (!info) {
         throw new Error('No video info')
       }

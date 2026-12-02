@@ -31,7 +31,7 @@ const requestVideoInfo = debounce(async () => {
 
   try {
     selectedTab.value = 0
-    searchStore.search(videoUrl.value)
+    await searchStore.search(videoUrl.value)
   } catch (error) {
     console.error('loadVideoData', error)
   }
@@ -40,6 +40,15 @@ const requestVideoInfo = debounce(async () => {
 onUnmounted(() => {
   requestVideoInfo.cancel()
 })
+
+const searchInputRef = ref<HTMLInputElement>()
+const handleInputClick = () => {
+  if (!searchInputRef.value) {
+    return
+  }
+
+  searchInputRef.value.select()
+}
 
 const clearUrl = () => {
   videoUrl.value = ''
@@ -106,8 +115,10 @@ onUnmounted(() => {
       <input
         v-model="videoUrl"
         type="text"
+        ref="searchInputRef"
         class="size-full rounded-lg p-2 text-sm text-zinc-700 outline-0"
         placeholder="Paste YouTube video link"
+        @click="handleInputClick"
         @input="requestVideoInfo"
       />
 
