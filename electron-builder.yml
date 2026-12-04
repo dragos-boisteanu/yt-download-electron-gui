@@ -1,23 +1,12 @@
-appId: com.ytdownload.app
-productName: YT Download Electron
+appId: com.ytdownloadergui.app
+productName: YT Downloader GUI
 copyright: Copyright © 2026
-
+asar: true
 directories:
+  buildResources: src/assets
   output: release
-  buildResources: assets
-
 files:
   - 'dist/**/*'
-
-asar: true
-
-win:
-  target:
-    - target: nsis
-      arch:
-        - x64
-  artifactName: '${productName}-Setup-${version}.${ext}'
-
 mac:
   target:
     - target: dmg
@@ -25,19 +14,23 @@ mac:
         - x64
         - arm64
   category: public.app-category.utilities
-  artifactName: '${productName}-${version}-${arch}.${ext}'
-
+  artifactName: 'YT_Downloader_GUI_${version}.${ext}
 linux:
   target:
     - target: AppImage
       arch:
         - x64
   category: Utility
-  artifactName: '${productName}-${version}.${ext}'
-
+  artifactName: YT_Downloader_GUI_${version}.${ext}
+win:
+  icon: src/assets/windows/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: YT_Downloader_GUI_${version}.${ext}
 nsis:
-  oneClick: false
-  allowToChangeInstallationDirectory: true
-  createDesktopShortcut: false
-  createStartMenuShortcut: false
-  shortcutName: 'YT Download'
+  oneClick: true
+  perMachine: true
+  allowToChangeInstallationDirectory: false
+  deleteAppDataOnUninstall: true

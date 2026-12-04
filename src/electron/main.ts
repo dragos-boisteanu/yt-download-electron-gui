@@ -35,6 +35,7 @@ const EXTENSION = 'mp4'
 
 const dataPath = app.getPath('userData')
 const configFilePath = path.join(dataPath, 'config.json')
+const isDev = process.env.npm_lifecycle_event === 'desktop:dev'
 
 async function writeConfigData(key: string, value: string | boolean) {
   const content = await parseConfigData()
@@ -111,59 +112,88 @@ const initContextMenu = (mainWindow: BrowserWindow): Menu => {
 
 let mainWindow: BrowserWindow | null = null
 const createMainWindow = () => {
-  mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 720,
-    minWidth: 480,
-    minHeight: 680,
-    frame: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      nodeIntegration: false,
-      contextIsolation: true,
-    },
-  })
+  return new Promise((resolve, reject) => {
+    try {
+      mainWindow = new BrowserWindow({
+        width: 1280,
+        height: 720,
+        minWidth: 480,
+        minHeight: 680,
+        frame: false,
+        webPreferences: {
+          preload: path.join(__dirname, 'preload.js'),
+          nodeIntegration: false,
+          contextIsolation: true,
+        },
+      })
 
-  initContextMenu(mainWindow)
+      initContextMenu(mainWindow)
 
-  const devServerUrl = process.env.VITE_DEV_SERVER_URL
+      if (isDev) {
+        mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL)
+      } else {
+        mainWindow.loadFile(path.join(__dirname, '../index.html'))
+      }
 
-  if (devServerUrl) {
-    mainWindow.loadURL(devServerUrl)
-  } else {
-    mainWindow.loadFile(path.join(__dirname, '../index.html'))
-  }
+      // mainWindow.webContents.openDevTools()
 
-  // mainWindow.webContents.openDevTools()
+      mainWindow.on('maximize', () => {
+        if (!mainWindow) {
+          return
+        }
 
-  mainWindow.on('maximize', () => {
-    if (!mainWindow) {
-      return
+        mainWindow.webContents.send('app', {
+          type: 'maximize',
+        })
+      })
+
+      mainWindow.on('unmaximize', () => {
+        if (!mainWindow) {
+          return
+        }
+
+        mainWindow.webContents.send('app', {
+          type: 'unmaximize',
+        })
+      })
+
+      mainWindow.on('ready-to-show', () => {
+        resolve(true)
+      })
+    } catch (error) {
+      reject(error)
     }
-
-    mainWindow.webContents.send('app', {
-      type: 'maximize',
-    })
-  })
-
-  mainWindow.on('unmaximize', () => {
-    if (!mainWindow) {
-      return
-    }
-
-    mainWindow.webContents.send('app', {
-      type: 'unmaximize',
-    })
   })
 }
 
-app.setAppUserModelId(process.execPath)
+app.name = 'YT Download GUI'
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.dragos.ytdownloadgui')
+}
 
 const gotTheLock = app.requestSingleInstanceLock()
-if (!gotTheLock) {
-  app.quit()
+if (gotTheLock) {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) {
+        mainWindow.restore()
+      }
+
+      mainWindow.setSkipTaskbar(false)
+      mainWindow.focus()
+    }
+  })
+
+  app.whenReady().then(async () => {
+    try {
+      await createMainWindow()
+    } catch (error) {
+      console.error(error)
+      app.quit()
+    }
+  })
 } else {
-  app.whenReady().then(createMainWindow)
+  app.quit()
 }
 
 app.on('window-all-closed', () => {

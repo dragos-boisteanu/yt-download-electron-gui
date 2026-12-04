@@ -1,7 +1,9 @@
 {
   "name": "yt-download-electron",
-  "version": "0.0.0",
+  "productName": "YT Downloader GUI",
+  "version": "1.0.0",
   "private": true,
+  "author": "Dragos",
   "main": "dist/electron/main.js",
   "type": "module",
   "scripts": {
