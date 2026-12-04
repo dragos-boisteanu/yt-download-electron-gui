@@ -22,6 +22,8 @@ export const useBookmarksStore = defineStore('bookmarksStore', () => {
           }
         } else {
           const bookmarks: DownloadItem[] = []
+
+          item.isBookmarked = true
           bookmarks.push(item)
 
           value = bookmarks
