@@ -50,6 +50,10 @@ export const useBookmarksStore = defineStore('bookmarksStore', () => {
   const remove = async (uniqueId: string) => {
     try {
       await update('bookmarks', (value: []): any => {
+        if (!value) {
+          return
+        }
+
         const bookmarkIndex = value.findIndex((b: DownloadItem) => b.uniqueId === uniqueId)
         if (bookmarkIndex === -1) {
           return value
