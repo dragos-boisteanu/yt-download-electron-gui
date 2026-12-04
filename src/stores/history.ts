@@ -8,14 +8,14 @@ export const useHistoryStore = defineStore('historyStore', () => {
 
   const add = async (item: DownloadItem) => {
     try {
-      await update('downloadsHistory', (value) => {
+      await update('downloadsHistory', (value: DownloadItem[]) => {
         if (value) {
           const entryIndex = value.findIndex(
             (entry: DownloadItem) => entry.uniqueId === item.uniqueId,
           )
 
           if (entryIndex === -1) {
-            value.push(item)
+            value.unshift(item)
           } else {
             value.splice(entryIndex, 1, item)
           }
@@ -34,7 +34,7 @@ export const useHistoryStore = defineStore('historyStore', () => {
       )
 
       if (entryIndex === -1) {
-        history.value.push(item)
+        history.value.unshift(item)
       } else {
         history.value.splice(entryIndex, 1, item)
       }
@@ -45,16 +45,20 @@ export const useHistoryStore = defineStore('historyStore', () => {
 
   const remove = async (uniqueId: string) => {
     try {
-      await update('downloadsHistory', (values) => {
-        const historyEntryIndex = values.findIndex(
+      await update('downloadsHistory', (value: DownloadItem[]) => {
+        if (!value) {
+          return
+        }
+
+        const historyEntryIndex = value.findIndex(
           (item: DownloadItem) => item.uniqueId === uniqueId,
         )
 
         if (historyEntryIndex === -1) {
-          return values
+          return value
         }
 
-        return values.toSpliced(historyEntryIndex, 1)
+        return value.toSpliced(historyEntryIndex, 1)
       })
 
       const historyEntryIndex = history.value.findIndex(
@@ -73,13 +77,13 @@ export const useHistoryStore = defineStore('historyStore', () => {
 
   const updateHistoryEntry = async (uniqueId: string, updatePayload: Partial<DownloadItem>) => {
     try {
-      await update('downloadsHistory', (values) => {
-        const entryIndex = values.findIndex((item: DownloadItem): any => item.uniqueId === uniqueId)
+      await update('downloadsHistory', (value: DownloadItem[]) => {
+        const entryIndex = value.findIndex((item: DownloadItem): any => item.uniqueId === uniqueId)
         if (entryIndex === -1) {
-          return values
+          return value
         }
 
-        return values.map((value: DownloadItem, index: number) =>
+        return value.map((value: DownloadItem, index: number) =>
           index === entryIndex ? { ...value, ...updatePayload } : value,
         )
       })
