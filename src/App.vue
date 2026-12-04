@@ -2,64 +2,28 @@
 import { onUnmounted, ref } from 'vue'
 import VideoComponent from '@/components/videoComponent.vue'
 import ProgressBarComponent from '@/components/progressBarComponent.vue'
-import { MagnifyingGlassIcon } from '@heroicons/vue/24/solid'
-import { XMarkIcon } from '@heroicons/vue/24/outline'
-import { vRipple } from '@/directives/vRipple'
 import WindowActions from '@/components/windowActions.vue'
 import SettingsComponent from '@/components/settings/settingsComponent.vue'
 import { useHistoryStore } from '@/stores/history'
-import debounce from 'lodash-es/debounce'
 import VideoSkeletonLoader from '@/components/VideoSkeletonLoader.vue'
 import QueueToggler from '@/components/queue/queueToggler.vue'
 import { useDownloadStore } from '@/stores/downloadStore'
 import { useSearchStore } from '@/stores/searchStore'
 import { useBookmarksStore } from '@/stores/bookmarksStore'
+import VideoUrlInputComponent from '@/components/videoUrlInputComponent.vue'
 
 const historyStore = useHistoryStore()
-
-const bookmarksStore = useBookmarksStore()
-
-const selectedTab = ref<number>(1)
-
-const videoUrl = ref<string>('')
-
 const searchStore = useSearchStore()
-const requestVideoInfo = debounce(async () => {
-  if (!videoUrl.value) {
-    return
-  }
-
-  try {
-    selectedTab.value = 0
-    await searchStore.search(videoUrl.value)
-  } catch (error) {
-    console.error('loadVideoData', error)
-  }
-}, 250)
-
-onUnmounted(() => {
-  requestVideoInfo.cancel()
-})
-
-const searchInputRef = ref<HTMLInputElement>()
-const handleInputClick = () => {
-  if (!searchInputRef.value) {
-    return
-  }
-
-  searchInputRef.value.select()
-}
-
-const clearUrl = () => {
-  videoUrl.value = ''
-}
+const bookmarksStore = useBookmarksStore()
 
 const downloadStore = useDownloadStore()
 downloadStore.registerDownloadProgressListener()
 
+const selectedTab = ref<number>(1)
 const isMaximized = ref<boolean>(false)
 
 let removeListener: (() => void) | null = null
+
 const registerElectronListeners = () => {
   const bridge = (window as any).bridge
   if (!bridge) {
@@ -108,30 +72,7 @@ onUnmounted(() => {
       </div>
     </div>
     <!-- Header Input Section -->
-    <div
-      class="flex w-full shrink-0 items-center gap-x-2 rounded-lg bg-zinc-100 p-2 inset-shadow-sm"
-    >
-      <MagnifyingGlassIcon class="size-6 text-zinc-400" />
-      <input
-        v-model="videoUrl"
-        type="text"
-        ref="searchInputRef"
-        class="size-full rounded-lg p-2 text-sm text-zinc-700 outline-0"
-        placeholder="Paste YouTube video link"
-        @click="handleInputClick"
-        @input="requestVideoInfo"
-      />
-
-      <button
-        v-if="videoUrl !== '' && !searchStore.isSearching"
-        @click="clearUrl"
-        v-ripple
-        class="inset-shadow cursor-pointer rounded-full p-2 transition-colors ease-in-out hover:bg-zinc-100 active:bg-zinc-200"
-        :disabled="searchStore.isSearching"
-      >
-        <XMarkIcon class="size-4" />
-      </button>
-    </div>
+    <video-url-input-component @searchLive="selectedTab = 0" />
 
     <!-- 2. Section Wrapper: min-h-0 lets flex-1 shrink properly -->
     <div class="flex min-h-0 flex-1 flex-col">
