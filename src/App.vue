@@ -174,11 +174,13 @@ onUnmounted(() => {
       <div
         class="min-h-0 w-full flex-1 scrollbar-gutter-auto overflow-y-auto rounded-xl bg-zinc-100 px-2 inset-shadow-sm"
       >
-        <template v-if="searchStore.isSearching">
-          <video-skeleton-loader v-for="i in 4" :key="i" />
-        </template>
-        <template v-else-if="selectedTab === 0">
-          <video-component v-for="item in searchStore.results" :key="item.videoId" :item="item" />
+        <template v-if="selectedTab === 0">
+          <template v-if="searchStore.isSearching">
+            <video-skeleton-loader v-for="i in 4" :key="i" />
+          </template>
+          <template v-else>
+            <video-component v-for="item in searchStore.results" :key="item.videoId" :item="item" />
+          </template>
         </template>
         <template v-else-if="selectedTab === 1">
           <video-component
