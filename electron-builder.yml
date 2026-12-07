@@ -1,4 +1,4 @@
-appId: com.ytdownloadergui.app
+appId: com.dragos.ytdownloadgui
 productName: YT Downloader GUI
 copyright: Copyright © 2026
 asar: true
@@ -8,27 +8,27 @@ directories:
 files:
   - 'dist/**/*'
 mac:
+  category: public.app-category.utilities
+  artifactName: 'YT_Downloader_GUI_${version}.${ext}'
   target:
     - target: dmg
       arch:
         - x64
         - arm64
-  category: public.app-category.utilities
-  artifactName: 'YT_Downloader_GUI_${version}.${ext}
 linux:
+  category: Utility
+  artifactName: 'YT_Downloader_GUI_${version}.${ext}'
   target:
     - target: AppImage
       arch:
         - x64
-  category: Utility
-  artifactName: YT_Downloader_GUI_${version}.${ext}
 win:
   icon: src/assets/windows/icon.ico
+  artifactName: 'YT_Downloader_GUI_${version}.${ext}'
   target:
     - target: nsis
       arch:
         - x64
-  artifactName: YT_Downloader_GUI_${version}.${ext}
 nsis:
   oneClick: true
   perMachine: true

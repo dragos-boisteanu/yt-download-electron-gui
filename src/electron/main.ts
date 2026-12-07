@@ -83,13 +83,14 @@ try {
 let downloadsFolder = ''
 try {
   const path = await readConfigData(DOWNLOADS_PATH_KEY)
-  if (typeof path === 'string') {
+  if (typeof path === 'string' && path) {
     downloadsFolder = path
   } else {
     downloadsFolder = app.getPath('downloads')
   }
 } catch (error) {
-  console.error()
+  console.error(error)
+  downloadsFolder = app.getPath('downloads')
 }
 
 const initContextMenu = (mainWindow: BrowserWindow): Menu => {
@@ -167,8 +168,13 @@ const createMainWindow = () => {
 }
 
 app.name = 'YT Download GUI'
+
 if (process.platform === 'win32') {
-  app.setAppUserModelId('com.dragos.ytdownloadgui')
+  // In dev use a different AppUserModelId: if dev and the installed app share one, Windows
+  // routes toast clicks to whichever exe registered it last (node_modules electron.exe).
+  app.setAppUserModelId(
+    app.isPackaged ? 'com.dragos.ytdownloadgui' : 'com.dragos.ytdownloadgui.dev',
+  )
 }
 
 const gotTheLock = app.requestSingleInstanceLock()
@@ -206,7 +212,8 @@ ipcMain.handle('getVideoInfo', async (event, url): Promise<VideoInfo> => {
   return new Promise((resolve, reject) => {
     if (!ytDlpPath) {
       //TODO: better handling case when ytDlpPath is not set
-      reject('No path specified for yt-dlp')
+      reject(new Error('No path specified for yt-dlp'))
+      return
     }
 
     const ytDlp = spawn(ytDlpPath, ['--dump-json', '--no-playlist', url])
@@ -276,7 +283,7 @@ ipcMain.handle('setYtDlpPath', async () => {
   const fileName = path.basename(selectedPath).toLowerCase()
 
   // 2. Strict validation: Only return path if the selected file is yt-dlp.exe
-  if (fileName === 'yt-dlp.exe' || 'yt-dlp_x86.exe') {
+  if (fileName === 'yt-dlp.exe' || fileName === 'yt-dlp_x86.exe') {
     writeConfigData(YT_DLP_PATH_KEY, selectedPath).catch((error) =>
       console.error('saveYtDlPathToConfig', error),
     )
@@ -298,6 +305,7 @@ const notifications = new Map<string, Notification>()
 function getNotificationId(fileName: string, length = 16) {
   return crypto.createHash('sha256').update(fileName).digest('hex').slice(0, length)
 }
+
 ipcMain.on('showNotification', (_event: IpcMainEvent, payload: NotificationPayload): void => {
   const id = getNotificationId(payload.fileName)
   const existingNotification = notifications.get(id)
@@ -313,12 +321,14 @@ ipcMain.on('showNotification', (_event: IpcMainEvent, payload: NotificationPaylo
   })
 
   notification.on('click', () => {
+    notifications.delete(id)
+
     if (payload.openApp) {
       if (mainWindow) {
-        mainWindow.focus()
         if (mainWindow.isMinimized()) {
-          mainWindow.maximize()
+          mainWindow.restore()
         }
+        mainWindow.focus()
       }
       return
     }
@@ -519,6 +529,7 @@ ipcMain.on('downloadVideo', (event, payload: DownloadItem) => {
         percentage: 0,
         title: payload.fileName,
         uniqueId: payload.uniqueId,
+        item: payload,
       })
     }
   })
