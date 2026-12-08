@@ -7,6 +7,10 @@ directories:
   output: release
 files:
   - 'dist/**/*'
+publish:
+  - provider: github
+    owner: dragos-boisteanu
+    repo: yt-download-electron-gui
 mac:
   category: public.app-category.utilities
   artifactName: 'YT_Downloader_GUI_${version}.${ext}'

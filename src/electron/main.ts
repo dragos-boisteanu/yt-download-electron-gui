@@ -9,6 +9,7 @@ import {
   Menu,
   IpcMainInvokeEvent,
 } from 'electron'
+import electronUpdater, { type AppUpdater, UpdateInfo } from 'electron-updater'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
@@ -21,6 +22,7 @@ import sanitizeVideoTitle from '../helpers/sanitizeVideoTitle.js'
 import { WatchEventType } from 'fs'
 import { WatchFilePayload } from '@/types/WatchFilePayload'
 import crypto from 'node:crypto'
+import { ProgressInfo } from 'electron-builder'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -177,6 +179,47 @@ if (process.platform === 'win32') {
   )
 }
 
+export function getAutoUpdater(): AppUpdater {
+  // Using destructuring to access autoUpdater due to the CommonJS module of 'electron-updater'.
+  // It is a workaround for ESM compatibility issues, see https://github.com/electron-userland/electron-builder/issues/7976.
+  const { autoUpdater } = electronUpdater
+  return autoUpdater
+}
+let autoUpdater: null | AppUpdater = null
+
+function loadAutoUpdater() {
+  autoUpdater = getAutoUpdater()
+
+  autoUpdater.autoDownload = true
+
+  autoUpdater.on('update-available', (info: UpdateInfo) => {
+    console.log('updateAvailable', info)
+  })
+
+  autoUpdater.on('update-not-available', (info: UpdateInfo) => {
+    console.log('updateNotAvailable', info)
+  })
+
+  autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
+    console.log('updateDownloaded', info)
+  })
+
+  autoUpdater.on('download-progress', (progress: ProgressInfo) => {
+    console.log('downloadProgress', progress)
+  })
+
+  autoUpdater.on('checking-for-update', () => {
+    console.log('checkingForUpdate')
+  })
+
+  autoUpdater.on('error', (error: Error) => {
+    console.error('autoUpdater error:', error)
+  })
+  autoUpdater
+    .checkForUpdates()
+    .catch((error) => console.error('autoUpdate - checkForUpdateAndNotify', error))
+}
+
 const gotTheLock = app.requestSingleInstanceLock()
 if (gotTheLock) {
   app.on('second-instance', () => {
@@ -193,6 +236,14 @@ if (gotTheLock) {
   app.whenReady().then(async () => {
     try {
       await createMainWindow()
+      loadAutoUpdater()
+      setInterval(
+        () =>
+          autoUpdater
+            .checkForUpdates()
+            .catch((error) => console.error('autoUpdate - checkForUpdateAndNotify', error)),
+        7_200_000,
+      )
     } catch (error) {
       console.error(error)
       app.quit()
