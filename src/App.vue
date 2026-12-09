@@ -11,6 +11,7 @@ import { useDownloadStore } from '@/stores/downloadStore'
 import { useSearchStore } from '@/stores/searchStore'
 import { useBookmarksStore } from '@/stores/bookmarksStore'
 import VideoUrlInputComponent from '@/components/videoUrlInputComponent.vue'
+import AppVersionComponent from '@/components/appVersionComponent.vue'
 
 const historyStore = useHistoryStore()
 const searchStore = useSearchStore()
@@ -142,6 +143,8 @@ onUnmounted(() => {
     <div class="w-full flex-0">
       <progress-bar-component />
     </div>
+
+    <app-version-component />
   </div>
 </template>
 

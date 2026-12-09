@@ -16,7 +16,6 @@ coverage
 bin
 release
 
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -30,6 +29,7 @@ release
 *.tsbuildinfo
 
 .eslintcache
+.env
 
 
 
